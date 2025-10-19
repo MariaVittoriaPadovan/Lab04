@@ -16,6 +16,17 @@ class Cabina:
         self.disponibile = False
         self.passeggero = passeggero
 
+    def __lt__(self, altra):
+        return self.prezzo_finale() < altra.prezzo_finale()
+
+    def __str__(self):
+        if self.disponibile:
+            stato = "Disponibile"
+        else:
+            stato= f"Assegnata a {self.passeggero.nome} {self.passeggero.cognome}"
+
+        return f"{self.codice}: Standard | {self.numLetti} letti - Ponte {self.ponte} - Prezzo {self.prezzo_finale()}€ - {stato}"
+
 
 class CabinaAnimale(Cabina):
     def __init__(self, codice, numLetti, ponte, prezzo_base, numAnimali):
@@ -28,6 +39,15 @@ class CabinaAnimale(Cabina):
         prezzo_finale= self.prezzo_base * (1 + 0.10 * self.numAnimali)
         return prezzo_finale
 
+    def __str__(self):
+        if self.disponibile:
+            stato = "Disponibile"
+        else:
+            stato= f"Assegnata a {self.passeggero.nome} {self.passeggero.cognome}"
+
+        return f"{self.codice}: Animale | {self.numLetti} letti - Ponte {self.ponte} - Prezzo {self.prezzo_finale()}€ - Max Animali {self.numAnimali} - {stato}"
+
+
 
 class CabinaDeluxe(Cabina):
     def __init__(self, codice, numLetti, ponte, prezzo_base, tipo):
@@ -38,3 +58,11 @@ class CabinaDeluxe(Cabina):
     def prezzo_finale(self):
         prezzo_finale = self.prezzo_base * 1.20
         return prezzo_finale
+
+    def __str__(self):
+        if self.disponibile:
+            stato = "Disponibile"
+        else:
+            stato= f"Assegnata a {self.passeggero.nome} {self.passeggero.cognome}"
+
+        return f"{self.codice}: Deluxe | {self.numLetti} letti - Ponte {self.ponte} - Prezzo {self.prezzo_finale()}€ - Tipo {self.tipo} - {stato}"

@@ -4,17 +4,24 @@ from cabina import Cabina, CabinaAnimale, CabinaDeluxe
 
 from passeggero import Passeggero
 
+
 class Crociera:
     def __init__(self, nome):
         """Inizializza gli attributi e le strutture dati"""
-        # TODO
+
         self.nome=nome
 
         self.cabine=[]
         self.passeggeri=[]
 
     """Aggiungere setter e getter se necessari"""
-    # TODO
+    @property
+    def nome(self):
+        return self._nome
+
+    @nome.setter
+    def nome(self, nome):
+        self._nome = nome
 
     def carica_file_dati(self, file_path):
         """Carica i dati (cabine e passeggeri) dal file"""
@@ -29,7 +36,7 @@ class Crociera:
                 for riga in righe:
                     codice = riga[0]
 
-                    if codice.starswith("P"):
+                    if codice.startswith("P"):
                         codice_passeggero = riga[0]
                         nome = riga[1]
                         cognome = riga[2]
@@ -73,7 +80,7 @@ class Crociera:
                 cabina=c
                 break
         for p in self.passeggeri:
-            if codice_passeggero == p.codice:
+            if codice_passeggero == p.codice_passeggero:
                 passeggero=p
                 break
 
@@ -92,10 +99,12 @@ class Crociera:
 
     def cabine_ordinate_per_prezzo(self):
         """Restituisce la lista ordinata delle cabine in base al prezzo"""
-        # TODO
+
+        return sorted(self.cabine, key=lambda cabina: cabina.prezzo_finale())
 
 
     def elenca_passeggeri(self):
         """Stampa l'elenco dei passeggeri mostrando, per ognuno, la cabina a cui è associato, quando applicabile """
-        # TODO
 
+        for passeggero in self.passeggeri:
+            print(passeggero)

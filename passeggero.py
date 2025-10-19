@@ -8,3 +8,9 @@ class Passeggero:
 
     def assegna_cabina(self, cabina):
         self.cabina = cabina
+
+    def __str__(self):
+        if self.cabina:
+            return f"{self.codice_passeggero} - {self.nome} {self.cognome} si trova nella cabina {self.cabina.codice}"
+        else:
+            return f"{self.codice_passeggero} - {self.nome} {self.cognome} (nessuna cabina)"
