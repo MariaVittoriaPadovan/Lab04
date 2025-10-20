@@ -9,7 +9,7 @@ class Crociera:
     def __init__(self, nome):
         """Inizializza gli attributi e le strutture dati"""
 
-        self.nome=nome
+        self._nome=nome
 
         self.cabine=[]
         self.passeggeri=[]
