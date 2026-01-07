@@ -1,16 +1,13 @@
 class Passeggero:
-    def __init__(self, codice_passeggero, nome, cognome):
-        self.codice_passeggero = codice_passeggero
+    def __init__(self, codice, nome, cognome):
+        self.codice = codice
         self.nome = nome
         self.cognome = cognome
 
-        self.cabina= None #non ha assegnata nessuna cabina
 
-    def assegna_cabina(self, cabina):
-        self.cabina = cabina
+    def __str__(self): #metodo per stampare direttamente il passeggero
+        return f"{self.codice}: {self.nome} {self.cognome}"
 
-    def __str__(self):
-        if self.cabina:
-            return f"{self.codice_passeggero} - {self.nome} {self.cognome} si trova nella cabina {self.cabina.codice}"
-        else:
-            return f"{self.codice_passeggero} - {self.nome} {self.cognome} (nessuna cabina)"
+    def __eq__(self, altro):
+        return isinstance(altro, Passeggero) and self.codice == altro.codice
+        #modo per dire che due passeggeri sono uguali se il loro codice è uguale

@@ -1,9 +1,6 @@
 import csv
-
 from cabina import Cabina, CabinaAnimale, CabinaDeluxe
-
 from passeggero import Passeggero
-
 
 class Crociera:
     def __init__(self, nome):
@@ -16,95 +13,94 @@ class Crociera:
 
     """Aggiungere setter e getter se necessari"""
     @property
-    def nome(self):
+    def nome(self): #metodo getter
         return self._nome
 
     @nome.setter
-    def nome(self, nome):
+    def nome(self, nome): #metodo setter
         self._nome = nome
 
     def carica_file_dati(self, file_path):
         """Carica i dati (cabine e passeggeri) dal file"""
+        self.cabine.clear()
+        self.passeggeri.clear()
 
         try:
             with open(file_path, 'r', encoding='utf-8') as f:
-
                 reader = csv.reader(f)
 
-                righe = [riga for riga in reader]
+                for riga in reader:
+                    if not riga: #controllo che la riga non sia vuota
+                        continue
 
-                for riga in righe:
                     codice = riga[0]
+                    if codice.startswith("CAB"):
+                        if len(riga) == 4: #allora è una cabina standard
+                            cabina = Cabina(*riga) #tutti gli elementi della riga
+                        elif len(riga) == 5:
+                            if riga[4].isdigit():
+                                cabina = CabinaAnimale(*riga)
+                            else:
+                                cabina = CabinaDeluxe(*riga)
+                        self.cabine.append(cabina)
 
-                    if codice.startswith("P"):
+                    elif codice.startswith("P"):
+                        nome, cognome = riga[1:]
+                        ''' 
+                        è come fare
                         codice_passeggero = riga[0]
                         nome = riga[1]
                         cognome = riga[2]
-
-                        passeggero= Passeggero(codice_passeggero, nome, cognome)
+                        '''
+                        passeggero= Passeggero(codice, nome, cognome)
                         self.passeggeri.append(passeggero)
-
-                    else:
-                        numLetti=int(riga[1])
-                        ponte=int(riga[2])
-                        prezzo_base=int(riga[3])
-
-                        if len(riga)==4:
-                            cabina = Cabina(codice, numLetti, ponte, prezzo_base)
-                            self.cabine.append(cabina)
-
-                        else:
-                            valore=riga[4]
-                            if valore.isdigit():
-                                numAnimali = int(riga[4])
-                                cabinaAnimale = CabinaAnimale(codice, numLetti, ponte, prezzo_base, numAnimali)
-                                self.cabine.append(cabinaAnimale)
-
-                            if valore.isalpha():
-                                tipo = riga[4]
-                                cabinaDeluxe = CabinaDeluxe(codice, numLetti, ponte, prezzo_base, tipo)
-                                self.cabine.append(cabinaDeluxe)
-
-                return self.cabine, self.passeggeri
 
         except FileNotFoundError:
             print(f'File {file_path} non trovato.')
-            return None
 
+
+    def _trova_cabina(self, codice_cabina):
+        return next((c for c in self.cabine if c.codice == codice_cabina), None)
+
+    def _trova_passeggero(self, codice_passeggeri):
+        return next((p for p in self.passeggeri if p.codice == codice_passeggeri), None)
 
     def assegna_passeggero_a_cabina(self, codice_cabina, codice_passeggero):
         """Associa una cabina a un passeggero"""
 
-        for c in self.cabine:
-            if codice_cabina == c.codice:
-                cabina=c
-                break
-        for p in self.passeggeri:
-            if codice_passeggero == p.codice_passeggero:
-                passeggero=p
-                break
+        cabina = self._trova_cabina(codice_cabina)
+        passeggero = self._trova_passeggero(codice_passeggero)
 
-        if cabina is None:
-            raise Exception('Cabina non trovata')
-        if passeggero is None:
-            raise Exception('Passeggero non trovato')
+        #verifico tutte le eccezioni
+        if not cabina:
+            raise Exception('Cabina non esistente')
+        if not passeggero:
+            raise Exception('Passeggero non esistente')
         if not cabina.disponibile:
             raise Exception('Cabina non disponibile')
-        if passeggero.cabina is not None:
-            raise Exception('Passeggero ha già la cabina')
+
+        for c in self.cabine:
+            if passeggero == c.passeggero: #uso la funzione eq in passeggero
+                raise Exception('Passeggero è già stato assegnato ad una cabina')
 
         cabina.assegna_passeggero(passeggero)
-        passeggero.assegna_cabina(cabina)
 
 
     def cabine_ordinate_per_prezzo(self):
         """Restituisce la lista ordinata delle cabine in base al prezzo"""
 
-        return sorted(self.cabine, key=lambda cabina: cabina.prezzo_finale())
+        return sorted(self.cabine) #legato alla funzione lt nella classe cabina
 
 
     def elenca_passeggeri(self):
         """Stampa l'elenco dei passeggeri mostrando, per ognuno, la cabina a cui è associato, quando applicabile """
 
-        for passeggero in self.passeggeri:
-            print(passeggero)
+        for p in self.passeggeri:
+            res= f"- {p}"#stringa temporanea, la prima parte della stringa che poi stamperò
+
+            for c in self.cabine:
+                if p == c.passeggero: #utilizzo il metodo eq di passeggero
+                    res = f"{res} --> Assegnato alla cabina: {c.codice}"
+                    break
+
+            print(res)
